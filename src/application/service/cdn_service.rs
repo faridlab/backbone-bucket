@@ -98,7 +98,7 @@ impl CdnService {
 
         // Build the CDN URL from file path and storage key
         // In production, this would call the actual CDN provider API
-        let cdn_url = self.generate_signed_url(&file, expires_at);
+        let cdn_url = self.generate_signed_url(&file, expires_at)?;
 
         // TODO: file_repo.update_cdn_url — implement custom repository method
         let _ = (&cdn_url, expires_at);
@@ -128,23 +128,23 @@ impl CdnService {
         &self,
         file: &StoredFile,
         expires_at: chrono::DateTime<Utc>,
-    ) -> String {
+    ) -> ServiceResult<String> {
         let timestamp = expires_at.timestamp();
         let path = format!("/cdn/files/{}/{}", file.bucket_id, file.id);
-        let signature = Self::sign_url(&path, timestamp);
-        format!("{}?expires={}&sig={}", path, timestamp, signature)
+        let signature = Self::sign_url(&path, timestamp)?;
+        Ok(format!("{}?expires={}&sig={}", path, timestamp, signature))
     }
 
     /// Compute HMAC-SHA256 signature over path and expiry.
-    fn sign_url(path: &str, expires_timestamp: i64) -> String {
+    fn sign_url(path: &str, expires_timestamp: i64) -> ServiceResult<String> {
         let secret = std::env::var(CDN_SECRET_ENV)
             .unwrap_or_else(|_| DEFAULT_CDN_SECRET.to_string());
         let message = format!("{}:{}", path, expires_timestamp);
 
         let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes())
-            .expect("HMAC accepts any key length");
+            .map_err(|err| ServiceError::Internal(format!("CDN signing key rejected: {err}")))?;
         mac.update(message.as_bytes());
         let result = mac.finalize();
-        hex::encode(result.into_bytes())
+        Ok(hex::encode(result.into_bytes()))
     }
 }

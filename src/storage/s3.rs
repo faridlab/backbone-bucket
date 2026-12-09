@@ -208,15 +208,22 @@ impl ObjectStorage for S3Storage {
             .clone()
             .unwrap_or_else(|| self.cfg.endpoint.clone());
         if self.cfg.force_path_style {
-            base.join(&format!("{}/{}", bucket, key)).ok()
+            // The trait answers `Option`, so a key that cannot form a URL is logged, then absent.
+            base.join(&format!("{}/{}", bucket, key))
+                .inspect_err(|err| tracing::warn!(error = %err, key, "s3: cannot form a public URL"))
+                .ok()
         } else {
             // virtual-hosted-style: bucket becomes a subdomain host.
             let mut u = base;
             if let Some(host) = u.host_str() {
                 let new_host = format!("{bucket}.{host}");
-                u.set_host(Some(&new_host)).ok()?;
+                u.set_host(Some(&new_host))
+                    .inspect_err(|err| tracing::warn!(error = %err, host = %new_host, "s3: cannot form a public host"))
+                    .ok()?;
             }
-            u.join(key).ok()
+            u.join(key)
+                .inspect_err(|err| tracing::warn!(error = %err, key, "s3: cannot form a public URL"))
+                .ok()
         }
     }
 }

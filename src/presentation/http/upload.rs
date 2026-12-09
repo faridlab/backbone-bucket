@@ -180,7 +180,11 @@ where
                 file_bytes = Some(bytes);
             }
             _ => {
-                let _ = field.bytes().await;
+                // Drain a field this endpoint does not read; a broken body fails the upload.
+                field
+                    .bytes()
+                    .await
+                    .map_err(|e| BucketError::Other(format!("read form field: {e}")))?;
             }
         }
     }
@@ -367,7 +371,11 @@ where
             );
             break;
         } else {
-            let _ = field.bytes().await;
+            // Drain a field this endpoint does not read; a broken body fails the upload.
+            field
+                .bytes()
+                .await
+                .map_err(|e| BucketError::Other(format!("read form field: {e}")))?;
         }
     }
     let chunk = chunk.ok_or_else(|| BucketError::Other("missing chunk field".into()))?;
@@ -449,12 +457,12 @@ where
         let part = ctx.storage.get(&key).await?;
         assembled.extend_from_slice(&part);
         if assembled.len() as i64 > session.file_size {
-            let _ = ctx.multipart_service.mark_failed(session_id).await;
+            mark_session_failed(&ctx, session_id).await;
             return Err(BucketError::InvalidInput("the uploaded parts exceed the declared file size".into()));
         }
     }
     if assembled.len() as i64 != session.file_size {
-        let _ = ctx.multipart_service.mark_failed(session_id).await;
+        mark_session_failed(&ctx, session_id).await;
         return Err(BucketError::InvalidInput(format!(
             "the uploaded parts hold {} bytes, the session declared {}",
             assembled.len(),
@@ -533,6 +541,14 @@ where
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────
+
+/// Mark a session failed after an assembly refusal. Best effort: the caller already
+/// answers with the refusal, so a failed mark is logged, not returned.
+async fn mark_session_failed(ctx: &UploadContext, session_id: Uuid) {
+    if let Err(e) = ctx.multipart_service.mark_failed(session_id).await {
+        tracing::warn!(%session_id, error = ?e, "mark_failed failed after an assembly refusal");
+    }
+}
 
 fn part_storage_key(session_id: Uuid, part_number: i32) -> String {
     format!("sessions/{session_id}/parts/{part_number:08}")

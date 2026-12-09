@@ -79,7 +79,7 @@ impl LocalStorage {
         if expires < Utc::now().timestamp() {
             return Err(BucketError::InvalidSignature);
         }
-        let expected = self.sign_token(method, key, expires);
+        let expected = self.sign_token(method, key, expires)?;
         // constant-time compare
         if expected.len() != sig.len()
             || expected
@@ -94,15 +94,15 @@ impl LocalStorage {
         Ok(())
     }
 
-    fn sign_token(&self, method: &str, key: &str, expires: i64) -> String {
+    fn sign_token(&self, method: &str, key: &str, expires: i64) -> BucketResult<String> {
         let mut mac = HmacSha256::new_from_slice(&self.signing_secret)
-            .expect("HMAC accepts any key length");
+            .map_err(|err| BucketError::Config(format!("signing secret rejected: {err}")))?;
         mac.update(method.as_bytes());
         mac.update(b"\n");
         mac.update(key.as_bytes());
         mac.update(b"\n");
         mac.update(expires.to_string().as_bytes());
-        hex::encode(mac.finalize().into_bytes())
+        Ok(hex::encode(mac.finalize().into_bytes()))
     }
 
     fn build_signed_url(
@@ -113,7 +113,7 @@ impl LocalStorage {
     ) -> BucketResult<Url> {
         let expires = (Utc::now() + chrono::Duration::from_std(ttl).unwrap_or(chrono::Duration::hours(1)))
             .timestamp();
-        let sig = self.sign_token(method, key, expires);
+        let sig = self.sign_token(method, key, expires)?;
         let mut url = self
             .base_url
             .join(key)
@@ -163,8 +163,10 @@ impl ObjectStorage for LocalStorage {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Err(BucketError::NotFound),
             Err(e) => return Err(e.into()),
         };
+        // Some filesystems keep no modification time; the field is optional for that reason.
         let last_modified: Option<DateTime<Utc>> = meta
             .modified()
+            .inspect_err(|err| tracing::warn!(error = %err, key, "local storage: no modification time"))
             .ok()
             .map(|t| DateTime::<Utc>::from(t));
         Ok(ObjectMeta {
@@ -250,7 +252,7 @@ mod tests {
     fn signed_url_rejects_expired() {
         let (_dir, storage) = make();
         let past = (Utc::now() - chrono::Duration::minutes(1)).timestamp();
-        let sig = storage.sign_token("GET", "a/b.txt", past);
+        let sig = storage.sign_token("GET", "a/b.txt", past).unwrap();
         assert!(matches!(
             storage.verify_token("GET", "a/b.txt", past, &sig),
             Err(BucketError::InvalidSignature)
