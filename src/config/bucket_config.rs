@@ -218,6 +218,10 @@ pub enum StorageConfig {
     S3(S3Config),
 }
 
+#[allow(
+    clippy::expect_used,
+    reason = "a fixed literal URL that always parses; serde needs a plain Url for the default"
+)]
 fn default_local_base_url() -> Url {
     Url::parse("http://localhost:8080/cdn/").expect("valid default base url")
 }

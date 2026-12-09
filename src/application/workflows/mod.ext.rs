@@ -22,8 +22,13 @@ static SERVICES: OnceLock<Weak<WorkflowServices>> = OnceLock::new();
 /// module was built without a storage backend, and every verb that needs one
 /// refuses with a validation error naming it.
 pub fn bind_workflow_runtime(storage: Option<Arc<dyn ObjectStorage>>, services: Arc<WorkflowServices>) {
-    let _ = STORAGE.set(storage.map(|bound| Arc::downgrade(&bound)));
-    let _ = SERVICES.set(Arc::downgrade(&services));
+    // A second build in the same process keeps the first binding; say so rather than drop it silently.
+    if STORAGE.set(storage.map(|bound| Arc::downgrade(&bound))).is_err() {
+        tracing::warn!("workflow object storage already bound; keeping the first binding");
+    }
+    if SERVICES.set(Arc::downgrade(&services)).is_err() {
+        tracing::warn!("workflow services already bound; keeping the first binding");
+    }
 }
 
 /// The bound object-storage backend, or a refusal naming what is missing.

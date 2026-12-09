@@ -28,8 +28,13 @@ pub fn bind_quota_bookkeeping(
     service: &Arc<UserQuotaService>,
     repository: &Arc<UserQuotaRepository>,
 ) {
-    let _ = QUOTA_SERVICE.set(Arc::downgrade(service));
-    let _ = QUOTA_REPOSITORY.set(Arc::downgrade(repository));
+    // A second build in the same process keeps the first binding; say so rather than drop it silently.
+    if QUOTA_SERVICE.set(Arc::downgrade(service)).is_err() {
+        tracing::warn!("quota bookkeeping service already bound; keeping the first binding");
+    }
+    if QUOTA_REPOSITORY.set(Arc::downgrade(repository)).is_err() {
+        tracing::warn!("quota bookkeeping repository already bound; keeping the first binding");
+    }
 }
 
 /// The implementation the generated service builder attaches.
