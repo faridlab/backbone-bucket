@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "conversion_type", rename_all = "snake_case")]
 pub enum ConversionType {
+    #[default]
     ImageToImage,
     DocumentToPdf,
     VideoToVideo,
@@ -35,13 +34,7 @@ impl FromStr for ConversionType {
             "document_to_pdf" => Ok(Self::DocumentToPdf),
             "video_to_video" => Ok(Self::VideoToVideo),
             "audio_to_audio" => Ok(Self::AudioToAudio),
-            _ => Err(format!("Unknown ConversionType variant: {}", s)),
+            _ => Err(format!("Unknown ConversionType variant: {s}")),
         }
-    }
-}
-
-impl Default for ConversionType {
-    fn default() -> Self {
-        Self::ImageToImage
     }
 }

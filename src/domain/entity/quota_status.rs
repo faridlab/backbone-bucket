@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "quota_status", rename_all = "snake_case")]
 pub enum QuotaStatus {
+    #[default]
     Normal,
     Exceeded,
 }
@@ -29,13 +28,7 @@ impl FromStr for QuotaStatus {
         match s.to_lowercase().as_str() {
             "normal" => Ok(Self::Normal),
             "exceeded" => Ok(Self::Exceeded),
-            _ => Err(format!("Unknown QuotaStatus variant: {}", s)),
+            _ => Err(format!("Unknown QuotaStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for QuotaStatus {
-    fn default() -> Self {
-        Self::Normal
     }
 }

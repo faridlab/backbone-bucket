@@ -18,16 +18,10 @@ pub enum StateMachineError {
     InvalidTransition(String),
 
     #[error("Transition '{transition}' not allowed from state '{from}'")]
-    TransitionNotAllowed {
-        transition: String,
-        from: String,
-    },
+    TransitionNotAllowed { transition: String, from: String },
 
     #[error("Role '{role}' not authorized for transition '{transition}'")]
-    RoleNotAuthorized {
-        role: String,
-        transition: String,
-    },
+    RoleNotAuthorized { role: String, transition: String },
 
     #[error("Guard condition failed for transition '{0}'")]
     GuardFailed(String),
@@ -36,12 +30,22 @@ pub enum StateMachineError {
     FinalStateReached(String),
 }
 
-pub use bucket_state_machine::{BucketState, BucketTransition, BucketStateMachine};
-pub use conversion_job_state_machine::{ConversionJobState, ConversionJobTransition, ConversionJobStateMachine};
-pub use file_comment_state_machine::{FileCommentState, FileCommentTransition, FileCommentStateMachine};
-pub use file_lock_state_machine::{FileLockState, FileLockTransition, FileLockStateMachine};
-pub use file_share_state_machine::{FileShareState, FileShareTransition, FileShareStateMachine};
-pub use processing_job_state_machine::{ProcessingJobState, ProcessingJobTransition, ProcessingJobStateMachine};
-pub use stored_file_state_machine::{StoredFileState, StoredFileTransition, StoredFileStateMachine};
-pub use upload_session_state_machine::{UploadSessionState, UploadSessionTransition, UploadSessionStateMachine};
-pub use user_quota_state_machine::{UserQuotaState, UserQuotaTransition, UserQuotaStateMachine};
+pub use bucket_state_machine::{BucketState, BucketStateMachine, BucketTransition};
+pub use conversion_job_state_machine::{
+    ConversionJobState, ConversionJobStateMachine, ConversionJobTransition,
+};
+pub use file_comment_state_machine::{
+    FileCommentState, FileCommentStateMachine, FileCommentTransition,
+};
+pub use file_lock_state_machine::{FileLockState, FileLockStateMachine, FileLockTransition};
+pub use file_share_state_machine::{FileShareState, FileShareStateMachine, FileShareTransition};
+pub use processing_job_state_machine::{
+    ProcessingJobState, ProcessingJobStateMachine, ProcessingJobTransition,
+};
+pub use stored_file_state_machine::{
+    StoredFileState, StoredFileStateMachine, StoredFileTransition,
+};
+pub use upload_session_state_machine::{
+    UploadSessionState, UploadSessionStateMachine, UploadSessionTransition,
+};
+pub use user_quota_state_machine::{UserQuotaState, UserQuotaStateMachine, UserQuotaTransition};

@@ -3,7 +3,7 @@
 //! This module contains helper functions for common domain operations
 //! that are used across entities but don't belong to a specific entity.
 
-use chrono::{Datelike, Utc};
+use chrono::Datelike;
 use rand::distributions::Alphanumeric;
 use rand::Rng;
 

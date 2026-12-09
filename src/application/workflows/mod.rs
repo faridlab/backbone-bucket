@@ -44,16 +44,36 @@ pub struct WorkflowServices {
 }
 
 /// The engine over the module's workflows, as the module hands it to its composing service.
-pub fn build_background_tasks(pool: backbone_orm::PgPool, services: WorkflowServices) -> backbone_core::workflow::BackgroundTasks {
+pub fn build_background_tasks(
+    pool: backbone_orm::PgPool,
+    services: WorkflowServices,
+) -> backbone_core::workflow::BackgroundTasks {
     let services = Arc::new(services);
     let definitions: Vec<Arc<dyn backbone_core::workflow::WorkflowDefinition>> = vec![
-        Arc::new(FileProcessingWorkflow::new(services.clone(), Arc::new(FileProcessingActionsImpl::default()))),
-        Arc::new(FileUploadWorkflow::new(services.clone(), Arc::new(FileUploadActionsImpl::default()))),
-        Arc::new(MediaProcessingWorkflow::new(services.clone(), Arc::new(MediaProcessingActionsImpl::default()))),
-        Arc::new(MultipartUploadWorkflow::new(services.clone(), Arc::new(MultipartUploadActionsImpl::default()))),
-        Arc::new(ShareCreationWorkflow::new(services.clone(), Arc::new(ShareCreationActionsImpl::default()))),
+        Arc::new(FileProcessingWorkflow::new(
+            services.clone(),
+            Arc::new(FileProcessingActionsImpl::default()),
+        )),
+        Arc::new(FileUploadWorkflow::new(
+            services.clone(),
+            Arc::new(FileUploadActionsImpl::default()),
+        )),
+        Arc::new(MediaProcessingWorkflow::new(
+            services.clone(),
+            Arc::new(MediaProcessingActionsImpl::default()),
+        )),
+        Arc::new(MultipartUploadWorkflow::new(
+            services.clone(),
+            Arc::new(MultipartUploadActionsImpl::default()),
+        )),
+        Arc::new(ShareCreationWorkflow::new(
+            services.clone(),
+            Arc::new(ShareCreationActionsImpl::default()),
+        )),
     ];
-    backbone_core::workflow::BackgroundTasks::new(Arc::new(backbone_core::workflow::WorkflowEngine::new(pool, WORKFLOW_SCHEMA, definitions)))
+    backbone_core::workflow::BackgroundTasks::new(Arc::new(
+        backbone_core::workflow::WorkflowEngine::new(pool, WORKFLOW_SCHEMA, definitions),
+    ))
 }
 
 // This directory's extension (hand-written; ADR-0031).

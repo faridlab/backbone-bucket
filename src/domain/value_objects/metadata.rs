@@ -16,9 +16,9 @@
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
@@ -61,9 +61,8 @@ impl Metadata {
         }
     }
 
-    /// Create metadata for a new record (created now)
-    pub fn new_record(created_by: Option<Uuid>) -> Self {
-        let now = Utc::now();
+    /// Create metadata for a new record, created at `now`
+    pub fn new_record(created_by: Option<Uuid>, now: DateTime<Utc>) -> Self {
         Self {
             created_at: now,
             updated_at: now,
@@ -86,8 +85,8 @@ impl Metadata {
     ///
     /// Updates the updated_at timestamp and sets the updated_by user.
     /// This is a domain state transition that occurs when an entity is modified.
-    pub fn mark_updated(&mut self, updated_by: Option<Uuid>) {
-        self.updated_at = Utc::now();
+    pub fn mark_updated(&mut self, updated_by: Option<Uuid>, now: DateTime<Utc>) {
+        self.updated_at = now;
         self.updated_by = updated_by;
     }
 
@@ -95,8 +94,8 @@ impl Metadata {
     ///
     /// Sets the deleted_at timestamp and deleted_by user.
     /// This is a domain state transition that occurs when an entity is soft deleted.
-    pub fn mark_deleted(&mut self, deleted_by: Option<Uuid>) {
-        self.deleted_at = Some(Utc::now());
+    pub fn mark_deleted(&mut self, deleted_by: Option<Uuid>, now: DateTime<Utc>) {
+        self.deleted_at = Some(now);
         self.deleted_by = deleted_by;
     }
 
@@ -129,13 +128,12 @@ impl Metadata {
 ///
 /// # Example
 /// ```ignore
-/// use chrono::Utc;
 /// use uuid::Uuid;
 ///
 /// let user_id = Uuid::new_v4();
 /// let metadata = Metadata::builder()
-///     .created_at(Utc::now())
-///     .updated_at(Utc::now())
+///     .created_at(now)
+///     .updated_at(now)
 ///     .created_by(Some(user_id))
 ///     .build();
 /// ```
@@ -213,8 +211,12 @@ impl MetadataBuilder {
     /// # Errors
     /// Returns error if required fields (created_at, updated_at) are not set.
     pub fn build(self) -> Result<Metadata, String> {
-        let created_at = self.created_at.ok_or_else(|| "created_at is required".to_string())?;
-        let updated_at = self.updated_at.ok_or_else(|| "updated_at is required".to_string())?;
+        let created_at = self
+            .created_at
+            .ok_or_else(|| "created_at is required".to_string())?;
+        let updated_at = self
+            .updated_at
+            .ok_or_else(|| "updated_at is required".to_string())?;
 
         Ok(Metadata {
             created_at,
@@ -225,5 +227,4 @@ impl MetadataBuilder {
             deleted_by: self.deleted_by,
         })
     }
-
 }

@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "processing_status", rename_all = "snake_case")]
 pub enum ProcessingStatus {
+    #[default]
     Pending,
     Processing,
     ThumbnailsReady,
@@ -41,13 +40,7 @@ impl FromStr for ProcessingStatus {
             "scan_complete" => Ok(Self::ScanComplete),
             "complete" => Ok(Self::Complete),
             "failed" => Ok(Self::Failed),
-            _ => Err(format!("Unknown ProcessingStatus variant: {}", s)),
+            _ => Err(format!("Unknown ProcessingStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for ProcessingStatus {
-    fn default() -> Self {
-        Self::Pending
     }
 }

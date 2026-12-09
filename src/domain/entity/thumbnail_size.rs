@@ -1,15 +1,14 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "thumbnail_size", rename_all = "snake_case")]
 pub enum ThumbnailSize {
     Tiny,
+    #[default]
     Small,
     Medium,
     Large,
@@ -38,13 +37,7 @@ impl FromStr for ThumbnailSize {
             "medium" => Ok(Self::Medium),
             "large" => Ok(Self::Large),
             "xlarge" => Ok(Self::Xlarge),
-            _ => Err(format!("Unknown ThumbnailSize variant: {}", s)),
+            _ => Err(format!("Unknown ThumbnailSize variant: {s}")),
         }
-    }
-}
-
-impl Default for ThumbnailSize {
-    fn default() -> Self {
-        Self::Small
     }
 }

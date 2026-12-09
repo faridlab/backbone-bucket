@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "storage_backend", rename_all = "snake_case")]
 pub enum StorageBackend {
+    #[default]
     Local,
     S3,
     Minio,
@@ -35,13 +34,7 @@ impl FromStr for StorageBackend {
             "s3" => Ok(Self::S3),
             "minio" => Ok(Self::Minio),
             "gcs" => Ok(Self::Gcs),
-            _ => Err(format!("Unknown StorageBackend variant: {}", s)),
+            _ => Err(format!("Unknown StorageBackend variant: {s}")),
         }
-    }
-}
-
-impl Default for StorageBackend {
-    fn default() -> Self {
-        Self::Local
     }
 }

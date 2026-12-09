@@ -5,10 +5,13 @@
 //! Provides virtual/computed fields for entities based on their data and relationships.
 //! These fields are not stored in the database but calculated on-demand.
 
-use std::collections::HashMap;
+#[allow(
+    unused_imports,
+    reason = "only some computed fields name the date types"
+)]
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
-#[allow(unused_imports)]
-use chrono::{DateTime, Utc, NaiveDate};
+use std::collections::HashMap;
 
 use crate::domain::entity::*;
 
@@ -29,7 +32,9 @@ pub struct ComputedFieldValues {
 
 impl ComputedFieldValues {
     pub fn new() -> Self {
-        Self { fields: HashMap::new() }
+        Self {
+            fields: HashMap::new(),
+        }
     }
 
     pub fn set(&mut self, name: impl Into<String>, value: serde_json::Value) {
@@ -53,7 +58,7 @@ impl ComputedFieldValues {
     }
 }
 
-/// Computed fields for Bucket entity
+/// Computed fields for `Bucket` entity
 impl HasComputedFields for Bucket {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -68,10 +73,18 @@ impl HasComputedFields for Bucket {
         fields.set("average_file_size", serde_json::json!(self.file_count > 0));
 
         // is_accessible
-        fields.set("is_accessible", serde_json::json!(self.status == BucketStatus::Active || self.status == BucketStatus::Readonly));
+        fields.set(
+            "is_accessible",
+            serde_json::json!(
+                self.status == BucketStatus::Active || self.status == BucketStatus::Readonly
+            ),
+        );
 
         // accepts_uploads
-        fields.set("accepts_uploads", serde_json::json!(self.status == BucketStatus::Active));
+        fields.set(
+            "accepts_uploads",
+            serde_json::json!(self.status == BucketStatus::Active),
+        );
 
         fields
     }
@@ -81,7 +94,7 @@ impl HasComputedFields for Bucket {
     }
 }
 
-/// Computed fields for ConversionJob entity
+/// Computed fields for `ConversionJob` entity
 impl HasComputedFields for ConversionJob {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -102,7 +115,10 @@ impl HasComputedFields for ConversionJob {
         fields.set("progress_percentage", serde_json::json!(self.progress));
 
         // duration_seconds
-        fields.set("duration_seconds", serde_json::json!(self.started_at.is_some() && self.completed_at.is_some()));
+        fields.set(
+            "duration_seconds",
+            serde_json::json!(self.started_at.is_some() && self.completed_at.is_some()),
+        );
 
         fields
     }
@@ -112,7 +128,7 @@ impl HasComputedFields for ConversionJob {
     }
 }
 
-/// Computed fields for FileComment entity
+/// Computed fields for `FileComment` entity
 impl HasComputedFields for FileComment {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -121,10 +137,16 @@ impl HasComputedFields for FileComment {
         fields.set("is_reply", serde_json::json!(self.parent_id.is_some()));
 
         // is_resolved
-        fields.set("is_resolved", serde_json::json!(self.status == CommentStatus::Resolved));
+        fields.set(
+            "is_resolved",
+            serde_json::json!(self.status == CommentStatus::Resolved),
+        );
 
         // is_deleted
-        fields.set("is_deleted", serde_json::json!(self.status == CommentStatus::Deleted));
+        fields.set(
+            "is_deleted",
+            serde_json::json!(self.status == CommentStatus::Deleted),
+        );
 
         // is_editable
         // NOTE: Expression requires runtime context ($actor) - requires repository access
@@ -132,7 +154,10 @@ impl HasComputedFields for FileComment {
         fields.set("is_editable", serde_json::json!(null));
 
         // has_annotation
-        fields.set("has_annotation", serde_json::json!(self.annotation_region.is_some()));
+        fields.set(
+            "has_annotation",
+            serde_json::json!(self.annotation_region.is_some()),
+        );
 
         // has_mentions
         // NOTE: Contains repository-dependent function - requires repository access
@@ -153,19 +178,32 @@ impl HasComputedFields for FileComment {
     }
 }
 
-/// Computed fields for FileLock entity
+/// Computed fields for `FileLock` entity
 impl HasComputedFields for FileLock {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
 
         // is_active
-        fields.set("is_active", serde_json::json!(self.status == LockStatus::Active && self.expires_at > chrono::Utc::now()));
+        fields.set(
+            "is_active",
+            serde_json::json!(
+                self.status == LockStatus::Active && self.expires_at > chrono::Utc::now()
+            ),
+        );
 
         // is_expired
-        fields.set("is_expired", serde_json::json!(self.status == LockStatus::Expired || self.expires_at <= chrono::Utc::now()));
+        fields.set(
+            "is_expired",
+            serde_json::json!(
+                self.status == LockStatus::Expired || self.expires_at <= chrono::Utc::now()
+            ),
+        );
 
         // time_remaining_minutes
-        fields.set("time_remaining_minutes", serde_json::json!(self.status == LockStatus::Active));
+        fields.set(
+            "time_remaining_minutes",
+            serde_json::json!(self.status == LockStatus::Active),
+        );
 
         // can_refresh
         // WARNING: Expression references fields not on this entity: ["INTERVAL"]
@@ -181,16 +219,26 @@ impl HasComputedFields for FileLock {
     }
 }
 
-/// Computed fields for FileShare entity
+/// Computed fields for `FileShare` entity
 impl HasComputedFields for FileShare {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
 
         // is_valid
-        fields.set("is_valid", serde_json::json!(self.status == ShareStatus::Active && !self.is_expired() && self.has_downloads_remaining()));
+        fields.set(
+            "is_valid",
+            serde_json::json!(
+                self.status == ShareStatus::Active
+                    && !self.is_expired()
+                    && self.has_downloads_remaining()
+            ),
+        );
 
         // share_url
-        fields.set("share_url", serde_json::json!(format!("{}{}", "/share/", &self.token)));
+        fields.set(
+            "share_url",
+            serde_json::json!(format!("{}{}", "/share/", &self.token)),
+        );
 
         // days_until_expiry
         // NOTE: Expression requires external data - requires repository access
@@ -198,16 +246,34 @@ impl HasComputedFields for FileShare {
         fields.set("days_until_expiry", serde_json::json!(null));
 
         // downloads_remaining
-        fields.set("downloads_remaining", serde_json::json!(self.max_downloads.is_some()));
+        fields.set(
+            "downloads_remaining",
+            serde_json::json!(self.max_downloads.is_some()),
+        );
 
         // is_password_protected
-        fields.set("is_password_protected", serde_json::json!(self.share_type == ShareType::Password && self.password_hash.is_some()));
+        fields.set(
+            "is_password_protected",
+            serde_json::json!(
+                self.share_type == ShareType::Password && self.password_hash.is_some()
+            ),
+        );
 
         // is_expired
-        fields.set("is_expired", serde_json::json!(self.expires_at.is_some() && self.expires_at <= Some(chrono::Utc::now())));
+        fields.set(
+            "is_expired",
+            serde_json::json!(
+                self.expires_at.is_some() && self.expires_at <= Some(chrono::Utc::now())
+            ),
+        );
 
         // has_downloads_remaining
-        fields.set("has_downloads_remaining", serde_json::json!(self.max_downloads.is_none() || Some(self.download_count) < self.max_downloads));
+        fields.set(
+            "has_downloads_remaining",
+            serde_json::json!(
+                self.max_downloads.is_none() || Some(self.download_count) < self.max_downloads
+            ),
+        );
 
         fields
     }
@@ -217,7 +283,7 @@ impl HasComputedFields for FileShare {
     }
 }
 
-/// Computed fields for ProcessingJob entity
+/// Computed fields for `ProcessingJob` entity
 impl HasComputedFields for ProcessingJob {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -229,13 +295,24 @@ impl HasComputedFields for ProcessingJob {
         fields.set("is_terminal", serde_json::json!(self.status));
 
         // can_retry
-        fields.set("can_retry", serde_json::json!(self.status == JobStatus::Failed && self.retry_count < self.max_retries));
+        fields.set(
+            "can_retry",
+            serde_json::json!(
+                self.status == JobStatus::Failed && self.retry_count < self.max_retries
+            ),
+        );
 
         // duration_seconds
-        fields.set("duration_seconds", serde_json::json!(self.started_at.is_some() && self.completed_at.is_some()));
+        fields.set(
+            "duration_seconds",
+            serde_json::json!(self.started_at.is_some() && self.completed_at.is_some()),
+        );
 
         // wait_time_seconds
-        fields.set("wait_time_seconds", serde_json::json!(self.started_at.is_some()));
+        fields.set(
+            "wait_time_seconds",
+            serde_json::json!(self.started_at.is_some()),
+        );
 
         fields
     }
@@ -245,22 +322,37 @@ impl HasComputedFields for ProcessingJob {
     }
 }
 
-/// Computed fields for StoredFile entity
+/// Computed fields for `StoredFile` entity
 impl HasComputedFields for StoredFile {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
 
         // compression_ratio
-        fields.set("compression_ratio", serde_json::json!(self.original_size.is_some()));
+        fields.set(
+            "compression_ratio",
+            serde_json::json!(self.original_size.is_some()),
+        );
 
         // is_image
-        fields.set("is_image", serde_json::json!(self.mime_type.starts_with("image/")));
+        fields.set(
+            "is_image",
+            serde_json::json!(self.mime_type.starts_with("image/")),
+        );
 
         // is_video
-        fields.set("is_video", serde_json::json!(self.mime_type.starts_with("video/")));
+        fields.set(
+            "is_video",
+            serde_json::json!(self.mime_type.starts_with("video/")),
+        );
 
         // is_document
-        fields.set("is_document", serde_json::json!(self.mime_type.starts_with("application/pdf") || self.mime_type.contains("document")));
+        fields.set(
+            "is_document",
+            serde_json::json!(
+                self.mime_type.starts_with("application/pdf")
+                    || self.mime_type.contains("document")
+            ),
+        );
 
         // full_path
         // WARNING: Expression references fields not on this entity: ["bucket"]
@@ -274,10 +366,19 @@ impl HasComputedFields for StoredFile {
         fields.set("age_days", serde_json::json!(null));
 
         // is_accessible
-        fields.set("is_accessible", serde_json::json!(self.status == FileStatus::Active));
+        fields.set(
+            "is_accessible",
+            serde_json::json!(self.status == FileStatus::Active),
+        );
 
         // is_safe
-        fields.set("is_safe", serde_json::json!(self.is_scanned && self.threat_level.is_none() || self.threat_level == Some(ThreatLevel::Safe)));
+        fields.set(
+            "is_safe",
+            serde_json::json!(
+                self.is_scanned && self.threat_level.is_none()
+                    || self.threat_level == Some(ThreatLevel::Safe)
+            ),
+        );
 
         fields
     }
@@ -287,7 +388,7 @@ impl HasComputedFields for StoredFile {
     }
 }
 
-/// Computed fields for UploadSession entity
+/// Computed fields for `UploadSession` entity
 impl HasComputedFields for UploadSession {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -296,16 +397,32 @@ impl HasComputedFields for UploadSession {
         fields.set("progress_percent", serde_json::json!(self.total_chunks > 0));
 
         // is_resumable
-        fields.set("is_resumable", serde_json::json!(self.status == UploadStatus::Uploading && self.expires_at > chrono::Utc::now() && self.uploaded_chunks < self.total_chunks));
+        fields.set(
+            "is_resumable",
+            serde_json::json!(
+                self.status == UploadStatus::Uploading
+                    && self.expires_at > chrono::Utc::now()
+                    && self.uploaded_chunks < self.total_chunks
+            ),
+        );
 
         // is_complete
-        fields.set("is_complete", serde_json::json!(self.uploaded_chunks == self.total_chunks));
+        fields.set(
+            "is_complete",
+            serde_json::json!(self.uploaded_chunks == self.total_chunks),
+        );
 
         // remaining_chunks
-        fields.set("remaining_chunks", serde_json::json!(self.total_chunks - self.uploaded_chunks));
+        fields.set(
+            "remaining_chunks",
+            serde_json::json!(self.total_chunks - self.uploaded_chunks),
+        );
 
         // is_expired
-        fields.set("is_expired", serde_json::json!(true && self.expires_at <= chrono::Utc::now()));
+        fields.set(
+            "is_expired",
+            serde_json::json!(true && self.expires_at <= chrono::Utc::now()),
+        );
 
         fields
     }
@@ -315,7 +432,7 @@ impl HasComputedFields for UploadSession {
     }
 }
 
-/// Computed fields for UserQuota entity
+/// Computed fields for `UserQuota` entity
 impl HasComputedFields for UserQuota {
     fn computed_fields(&self) -> ComputedFieldValues {
         let mut fields = ComputedFieldValues::new();
@@ -441,7 +558,10 @@ impl HasComputedFields for UserQuota {
 
 #[cfg(test)]
 mod tests {
-    #[allow(unused_imports)]
+    #[allow(
+        unused_imports,
+        reason = "the tests name only some of the module's items"
+    )]
     use super::*;
 
     #[test]
@@ -488,5 +608,4 @@ mod tests {
     fn test_user_quota_computed_fields() {
         // TODO: Add test implementation for UserQuota
     }
-
 }

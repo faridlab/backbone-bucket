@@ -171,7 +171,7 @@ mod tests {
     use uuid::Uuid;
 
     use crate::config::{BucketConfig, ServingConfig, ServingMode, StorageConfig};
-    use crate::domain::entity::{AuditMetadata, FileStatus, StoredFile};
+    use crate::domain::entity::{FileStatus, StoredFile};
     use crate::storage::{ObjectMeta, ObjectStorage};
 
     /// In-memory ObjectStorage stub for mode-branch tests.

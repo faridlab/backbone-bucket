@@ -1,15 +1,14 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "share_type", rename_all = "snake_case")]
 pub enum ShareType {
     User,
+    #[default]
     Link,
     Password,
 }
@@ -32,13 +31,7 @@ impl FromStr for ShareType {
             "user" => Ok(Self::User),
             "link" => Ok(Self::Link),
             "password" => Ok(Self::Password),
-            _ => Err(format!("Unknown ShareType variant: {}", s)),
+            _ => Err(format!("Unknown ShareType variant: {s}")),
         }
-    }
-}
-
-impl Default for ShareType {
-    fn default() -> Self {
-        Self::Link
     }
 }

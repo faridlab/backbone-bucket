@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "lock_status", rename_all = "snake_case")]
 pub enum LockStatus {
+    #[default]
     Active,
     Expired,
     Released,
@@ -32,13 +31,7 @@ impl FromStr for LockStatus {
             "active" => Ok(Self::Active),
             "expired" => Ok(Self::Expired),
             "released" => Ok(Self::Released),
-            _ => Err(format!("Unknown LockStatus variant: {}", s)),
+            _ => Err(format!("Unknown LockStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for LockStatus {
-    fn default() -> Self {
-        Self::Active
     }
 }
