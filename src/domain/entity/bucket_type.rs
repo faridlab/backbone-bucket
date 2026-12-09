@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "bucket_type", rename_all = "snake_case")]
 pub enum BucketType {
+    #[default]
     User,
     Shared,
     System,
@@ -35,13 +34,7 @@ impl FromStr for BucketType {
             "shared" => Ok(Self::Shared),
             "system" => Ok(Self::System),
             "temp" => Ok(Self::Temp),
-            _ => Err(format!("Unknown BucketType variant: {}", s)),
+            _ => Err(format!("Unknown BucketType variant: {s}")),
         }
-    }
-}
-
-impl Default for BucketType {
-    fn default() -> Self {
-        Self::User
     }
 }

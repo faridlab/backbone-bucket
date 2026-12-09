@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
 use super::AccessAction;
 use super::AuditMetadata;
 
-/// Strongly-typed ID for AccessLog
+/// Strongly-typed ID for `AccessLog`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct AccessLogId(pub Uuid);
 
 impl AccessLogId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for AccessLogId {
@@ -31,23 +39,35 @@ impl std::str::FromStr for AccessLogId {
 }
 
 impl From<Uuid> for AccessLogId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<AccessLogId> for Uuid {
-    fn from(id: AccessLogId) -> Self { id.0 }
+    fn from(id: AccessLogId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for AccessLogId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for AccessLogId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each flag is a column the schema declares"
+)]
 pub struct AccessLog {
     pub id: Uuid,
     pub file_id: Uuid,
@@ -69,18 +89,31 @@ pub struct AccessLog {
     pub error_message: Option<String>,
     pub accessed_at: DateTime<Utc>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl AccessLog {
-    /// Create a builder for AccessLog
+    /// Create a builder for `AccessLog`
+    #[must_use]
     pub fn builder() -> AccessLogBuilder {
         <AccessLogBuilder as Default>::default()
     }
 
-    /// Create a new AccessLog with required fields
-    pub fn new(file_id: Uuid, action: AccessAction, is_owner: bool, is_shared: bool, is_public: bool, success: bool, accessed_at: DateTime<Utc>) -> Self {
+    /// Create a new `AccessLog` with required fields
+    #[must_use]
+    #[allow(
+        clippy::fn_params_excessive_bools,
+        reason = "one parameter per required column; use builder() for a wide entity"
+    )]
+    pub fn new(
+        file_id: Uuid,
+        action: AccessAction,
+        is_owner: bool,
+        is_shared: bool,
+        is_public: bool,
+        success: bool,
+        accessed_at: DateTime<Utc>,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             file_id,
@@ -106,121 +139,141 @@ impl AccessLog {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> AccessLogId {
         AccessLogId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the bucket_id field (chainable)
+    /// Set the `bucket_id` field (chainable)
+    #[must_use]
     pub fn with_bucket_id(mut self, value: Uuid) -> Self {
         self.bucket_id = Some(value);
         self
     }
 
-    /// Set the user_id field (chainable)
+    /// Set the `user_id` field (chainable)
+    #[must_use]
     pub fn with_user_id(mut self, value: Uuid) -> Self {
         self.user_id = Some(value);
         self
     }
 
-    /// Set the share_id field (chainable)
+    /// Set the `share_id` field (chainable)
+    #[must_use]
     pub fn with_share_id(mut self, value: Uuid) -> Self {
         self.share_id = Some(value);
         self
     }
 
-    /// Set the ip_address field (chainable)
+    /// Set the `ip_address` field (chainable)
+    #[must_use]
     pub fn with_ip_address(mut self, value: String) -> Self {
         self.ip_address = Some(value);
         self
     }
 
-    /// Set the user_agent field (chainable)
+    /// Set the `user_agent` field (chainable)
+    #[must_use]
     pub fn with_user_agent(mut self, value: String) -> Self {
         self.user_agent = Some(value);
         self
     }
 
-    /// Set the referer field (chainable)
+    /// Set the `referer` field (chainable)
+    #[must_use]
     pub fn with_referer(mut self, value: String) -> Self {
         self.referer = Some(value);
         self
     }
 
-    /// Set the country_code field (chainable)
+    /// Set the `country_code` field (chainable)
+    #[must_use]
     pub fn with_country_code(mut self, value: String) -> Self {
         self.country_code = Some(value);
         self
     }
 
-    /// Set the city field (chainable)
+    /// Set the `city` field (chainable)
+    #[must_use]
     pub fn with_city(mut self, value: String) -> Self {
         self.city = Some(value);
         self
     }
 
-    /// Set the bytes_transferred field (chainable)
+    /// Set the `bytes_transferred` field (chainable)
+    #[must_use]
     pub fn with_bytes_transferred(mut self, value: i64) -> Self {
         self.bytes_transferred = Some(value);
         self
     }
 
-    /// Set the duration_ms field (chainable)
+    /// Set the `duration_ms` field (chainable)
+    #[must_use]
     pub fn with_duration_ms(mut self, value: i32) -> Self {
         self.duration_ms = Some(value);
         self
     }
 
-    /// Set the error_message field (chainable)
+    /// Set the `error_message` field (chainable)
+    #[must_use]
     pub fn with_error_message(mut self, value: String) -> Self {
         self.error_message = Some(value);
         self
@@ -235,64 +288,99 @@ impl AccessLog {
         for (key, value) in fields {
             match key.as_str() {
                 "file_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.file_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.file_id = v;
+                    }
                 }
                 "bucket_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.bucket_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.bucket_id = v;
+                    }
                 }
                 "action" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.action = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.action = v;
+                    }
                 }
                 "user_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.user_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.user_id = v;
+                    }
                 }
                 "share_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.share_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.share_id = v;
+                    }
                 }
                 "is_owner" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_owner = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_owner = v;
+                    }
                 }
                 "is_shared" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_shared = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_shared = v;
+                    }
                 }
                 "is_public" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_public = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_public = v;
+                    }
                 }
                 "ip_address" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.ip_address = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.ip_address = v;
+                    }
                 }
                 "user_agent" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.user_agent = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.user_agent = v;
+                    }
                 }
                 "referer" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.referer = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.referer = v;
+                    }
                 }
                 "country_code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.country_code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.country_code = v;
+                    }
                 }
                 "city" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.city = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.city = v;
+                    }
                 }
                 "bytes_transferred" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.bytes_transferred = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.bytes_transferred = v;
+                    }
                 }
                 "duration_ms" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.duration_ms = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.duration_ms = v;
+                    }
                 }
                 "success" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.success = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.success = v;
+                    }
                 }
                 "error_message" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.error_message = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.error_message = v;
+                    }
                 }
                 "accessed_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.accessed_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.accessed_at = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for AccessLog {
@@ -321,8 +409,8 @@ impl backbone_core::PersistentEntity for AccessLog {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -367,14 +455,18 @@ impl backbone_orm::EntityRepoMeta for AccessLog {
         }
     }
     fn relations() -> &'static [(&'static str, &'static str, &'static str)] {
-        &[("file", "stored_files", "fileId"), ("bucket", "buckets", "bucketId"), ("share", "file_shares", "shareId")]
+        &[
+            ("file", "stored_files", "fileId"),
+            ("bucket", "buckets", "bucketId"),
+            ("share", "file_shares", "shareId"),
+        ]
     }
 }
 
-/// Builder for AccessLog entity
+/// Builder for the `AccessLog` entity
 ///
-/// Provides a fluent API for constructing AccessLog instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `AccessLog` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct AccessLogBuilder {
     file_id: Option<Uuid>,
@@ -398,120 +490,146 @@ pub struct AccessLogBuilder {
 }
 
 impl AccessLogBuilder {
-    /// Set the file_id field (required)
+    /// Set the `file_id` field (required)
+    #[must_use]
     pub fn file_id(mut self, value: Uuid) -> Self {
         self.file_id = Some(value);
         self
     }
 
-    /// Set the bucket_id field (optional)
+    /// Set the `bucket_id` field (optional)
+    #[must_use]
     pub fn bucket_id(mut self, value: Uuid) -> Self {
         self.bucket_id = Some(value);
         self
     }
 
-    /// Set the action field (required)
+    /// Set the `action` field (required)
+    #[must_use]
     pub fn action(mut self, value: AccessAction) -> Self {
         self.action = Some(value);
         self
     }
 
-    /// Set the user_id field (optional)
+    /// Set the `user_id` field (optional)
+    #[must_use]
     pub fn user_id(mut self, value: Uuid) -> Self {
         self.user_id = Some(value);
         self
     }
 
-    /// Set the share_id field (optional)
+    /// Set the `share_id` field (optional)
+    #[must_use]
     pub fn share_id(mut self, value: Uuid) -> Self {
         self.share_id = Some(value);
         self
     }
 
-    /// Set the is_owner field (default: `false`)
+    /// Set the `is_owner` field (default: `false`)
+    #[must_use]
     pub fn is_owner(mut self, value: bool) -> Self {
         self.is_owner = Some(value);
         self
     }
 
-    /// Set the is_shared field (default: `false`)
+    /// Set the `is_shared` field (default: `false`)
+    #[must_use]
     pub fn is_shared(mut self, value: bool) -> Self {
         self.is_shared = Some(value);
         self
     }
 
-    /// Set the is_public field (default: `false`)
+    /// Set the `is_public` field (default: `false`)
+    #[must_use]
     pub fn is_public(mut self, value: bool) -> Self {
         self.is_public = Some(value);
         self
     }
 
-    /// Set the ip_address field (optional)
+    /// Set the `ip_address` field (optional)
+    #[must_use]
     pub fn ip_address(mut self, value: String) -> Self {
         self.ip_address = Some(value);
         self
     }
 
-    /// Set the user_agent field (optional)
+    /// Set the `user_agent` field (optional)
+    #[must_use]
     pub fn user_agent(mut self, value: String) -> Self {
         self.user_agent = Some(value);
         self
     }
 
-    /// Set the referer field (optional)
+    /// Set the `referer` field (optional)
+    #[must_use]
     pub fn referer(mut self, value: String) -> Self {
         self.referer = Some(value);
         self
     }
 
-    /// Set the country_code field (optional)
+    /// Set the `country_code` field (optional)
+    #[must_use]
     pub fn country_code(mut self, value: String) -> Self {
         self.country_code = Some(value);
         self
     }
 
-    /// Set the city field (optional)
+    /// Set the `city` field (optional)
+    #[must_use]
     pub fn city(mut self, value: String) -> Self {
         self.city = Some(value);
         self
     }
 
-    /// Set the bytes_transferred field (optional)
+    /// Set the `bytes_transferred` field (optional)
+    #[must_use]
     pub fn bytes_transferred(mut self, value: i64) -> Self {
         self.bytes_transferred = Some(value);
         self
     }
 
-    /// Set the duration_ms field (optional)
+    /// Set the `duration_ms` field (optional)
+    #[must_use]
     pub fn duration_ms(mut self, value: i32) -> Self {
         self.duration_ms = Some(value);
         self
     }
 
-    /// Set the success field (default: `true`)
+    /// Set the `success` field (default: `true`)
+    #[must_use]
     pub fn success(mut self, value: bool) -> Self {
         self.success = Some(value);
         self
     }
 
-    /// Set the error_message field (optional)
+    /// Set the `error_message` field (optional)
+    #[must_use]
     pub fn error_message(mut self, value: String) -> Self {
         self.error_message = Some(value);
         self
     }
 
-    /// Set the accessed_at field (default: `Utc::now()`)
+    /// Set the `accessed_at` field (default: the time `build_at` is given)
+    #[must_use]
     pub fn accessed_at(mut self, value: DateTime<Utc>) -> Self {
         self.accessed_at = Some(value);
         self
     }
 
-    /// Build the AccessLog entity
+    /// Build the `AccessLog` entity
     ///
-    /// Returns Err if any required field without a default is missing.
-    pub fn build(self) -> Result<AccessLog, String> {
-        let file_id = self.file_id.ok_or_else(|| "file_id is required".to_string())?;
-        let action = self.action.ok_or_else(|| "action is required".to_string())?;
+    /// `now` fills the time defaults no setter gave.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
+    pub fn build_at(self, now: DateTime<Utc>) -> Result<AccessLog, String> {
+        let file_id = self
+            .file_id
+            .ok_or_else(|| "file_id is required".to_string())?;
+        let action = self
+            .action
+            .ok_or_else(|| "action is required".to_string())?;
 
         Ok(AccessLog {
             id: Uuid::new_v4(),
@@ -532,7 +650,7 @@ impl AccessLogBuilder {
             duration_ms: self.duration_ms,
             success: self.success.unwrap_or(true),
             error_message: self.error_message,
-            accessed_at: self.accessed_at.unwrap_or(Utc::now()),
+            accessed_at: self.accessed_at.unwrap_or(now),
             metadata: AuditMetadata::default(),
         })
     }

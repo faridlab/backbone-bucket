@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "access_action", rename_all = "snake_case")]
 pub enum AccessAction {
+    #[default]
     Download,
     View,
     Preview,
@@ -32,13 +31,7 @@ impl FromStr for AccessAction {
             "download" => Ok(Self::Download),
             "view" => Ok(Self::View),
             "preview" => Ok(Self::Preview),
-            _ => Err(format!("Unknown AccessAction variant: {}", s)),
+            _ => Err(format!("Unknown AccessAction variant: {s}")),
         }
-    }
-}
-
-impl Default for AccessAction {
-    fn default() -> Self {
-        Self::Download
     }
 }

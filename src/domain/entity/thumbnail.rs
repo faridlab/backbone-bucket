@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::ThumbnailSize;
 use super::AuditMetadata;
+use super::ThumbnailSize;
 
-/// Strongly-typed ID for Thumbnail
+/// Strongly-typed ID for `Thumbnail`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ThumbnailId(pub Uuid);
 
 impl ThumbnailId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ThumbnailId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for ThumbnailId {
 }
 
 impl From<Uuid> for ThumbnailId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ThumbnailId> for Uuid {
-    fn from(id: ThumbnailId) -> Self { id.0 }
+    fn from(id: ThumbnailId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ThumbnailId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ThumbnailId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Thumbnail {
     pub id: Uuid,
     pub file_id: Uuid,
@@ -67,18 +83,37 @@ pub struct Thumbnail {
     pub cache_expires_at: Option<DateTime<Utc>>,
     pub is_stale: bool,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Thumbnail {
-    /// Create a builder for Thumbnail
+    /// Create a builder for `Thumbnail`
+    #[must_use]
     pub fn builder() -> ThumbnailBuilder {
         <ThumbnailBuilder as Default>::default()
     }
 
-    /// Create a new Thumbnail with required fields
-    pub fn new(file_id: Uuid, size: ThumbnailSize, width: i32, height: i32, storage_key: String, storage_backend: String, mime_type: String, format: String, quality: i32, size_bytes: i64, generated_at: DateTime<Utc>, source_version: i32, is_stale: bool) -> Self {
+    /// Create a new `Thumbnail` with required fields
+    #[must_use]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one parameter per required column; use builder() for a wide entity"
+    )]
+    pub fn new(
+        file_id: Uuid,
+        size: ThumbnailSize,
+        width: i32,
+        height: i32,
+        storage_key: String,
+        storage_backend: String,
+        mime_type: String,
+        format: String,
+        quality: i32,
+        size_bytes: i64,
+        generated_at: DateTime<Utc>,
+        source_version: i32,
+        is_stale: bool,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             file_id,
@@ -102,73 +137,85 @@ impl Thumbnail {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ThumbnailId {
         ThumbnailId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the generation_time_ms field (chainable)
+    /// Set the `generation_time_ms` field (chainable)
+    #[must_use]
     pub fn with_generation_time_ms(mut self, value: i32) -> Self {
         self.generation_time_ms = Some(value);
         self
     }
 
-    /// Set the cdn_url field (chainable)
+    /// Set the `cdn_url` field (chainable)
+    #[must_use]
     pub fn with_cdn_url(mut self, value: String) -> Self {
         self.cdn_url = Some(value);
         self
     }
 
-    /// Set the cache_expires_at field (chainable)
+    /// Set the `cache_expires_at` field (chainable)
+    #[must_use]
     pub fn with_cache_expires_at(mut self, value: DateTime<Utc>) -> Self {
         self.cache_expires_at = Some(value);
         self
@@ -183,58 +230,89 @@ impl Thumbnail {
         for (key, value) in fields {
             match key.as_str() {
                 "file_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.file_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.file_id = v;
+                    }
                 }
                 "size" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.size = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.size = v;
+                    }
                 }
                 "width" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.width = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.width = v;
+                    }
                 }
                 "height" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.height = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.height = v;
+                    }
                 }
                 "storage_key" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.storage_key = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.storage_key = v;
+                    }
                 }
                 "storage_backend" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.storage_backend = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.storage_backend = v;
+                    }
                 }
                 "mime_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.mime_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.mime_type = v;
+                    }
                 }
                 "format" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.format = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.format = v;
+                    }
                 }
                 "quality" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.quality = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.quality = v;
+                    }
                 }
                 "size_bytes" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.size_bytes = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.size_bytes = v;
+                    }
                 }
                 "generated_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.generated_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.generated_at = v;
+                    }
                 }
                 "generation_time_ms" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.generation_time_ms = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.generation_time_ms = v;
+                    }
                 }
                 "source_version" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.source_version = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.source_version = v;
+                    }
                 }
                 "cdn_url" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.cdn_url = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.cdn_url = v;
+                    }
                 }
                 "cache_expires_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.cache_expires_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.cache_expires_at = v;
+                    }
                 }
                 "is_stale" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_stale = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_stale = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Thumbnail {
@@ -251,17 +329,19 @@ impl super::Entity for Thumbnail {
 
 impl backbone_core::PersistentEntity for Thumbnail {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("file_id", "bucket.stored_files", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "file_id",
+            "bucket.stored_files",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -302,10 +382,10 @@ impl backbone_orm::EntityRepoMeta for Thumbnail {
     }
 }
 
-/// Builder for Thumbnail entity
+/// Builder for the `Thumbnail` entity
 ///
-/// Provides a fluent API for constructing Thumbnail instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Thumbnail` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ThumbnailBuilder {
     file_id: Option<Uuid>,
@@ -327,112 +407,140 @@ pub struct ThumbnailBuilder {
 }
 
 impl ThumbnailBuilder {
-    /// Set the file_id field (required)
+    /// Set the `file_id` field (required)
+    #[must_use]
     pub fn file_id(mut self, value: Uuid) -> Self {
         self.file_id = Some(value);
         self
     }
 
-    /// Set the size field (required)
+    /// Set the `size` field (required)
+    #[must_use]
     pub fn size(mut self, value: ThumbnailSize) -> Self {
         self.size = Some(value);
         self
     }
 
-    /// Set the width field (required)
+    /// Set the `width` field (required)
+    #[must_use]
     pub fn width(mut self, value: i32) -> Self {
         self.width = Some(value);
         self
     }
 
-    /// Set the height field (required)
+    /// Set the `height` field (required)
+    #[must_use]
     pub fn height(mut self, value: i32) -> Self {
         self.height = Some(value);
         self
     }
 
-    /// Set the storage_key field (required)
+    /// Set the `storage_key` field (required)
+    #[must_use]
     pub fn storage_key(mut self, value: String) -> Self {
         self.storage_key = Some(value);
         self
     }
 
-    /// Set the storage_backend field (default: `"local".to_string()`)
+    /// Set the `storage_backend` field (default: `"local".to_string()`)
+    #[must_use]
     pub fn storage_backend(mut self, value: String) -> Self {
         self.storage_backend = Some(value);
         self
     }
 
-    /// Set the mime_type field (default: `"image/webp".to_string()`)
+    /// Set the `mime_type` field (default: `"image/webp".to_string()`)
+    #[must_use]
     pub fn mime_type(mut self, value: String) -> Self {
         self.mime_type = Some(value);
         self
     }
 
-    /// Set the format field (default: `"webp".to_string()`)
+    /// Set the `format` field (default: `"webp".to_string()`)
+    #[must_use]
     pub fn format(mut self, value: String) -> Self {
         self.format = Some(value);
         self
     }
 
-    /// Set the quality field (default: `80`)
+    /// Set the `quality` field (default: `80`)
+    #[must_use]
     pub fn quality(mut self, value: i32) -> Self {
         self.quality = Some(value);
         self
     }
 
-    /// Set the size_bytes field (required)
+    /// Set the `size_bytes` field (required)
+    #[must_use]
     pub fn size_bytes(mut self, value: i64) -> Self {
         self.size_bytes = Some(value);
         self
     }
 
-    /// Set the generated_at field (default: `Utc::now()`)
+    /// Set the `generated_at` field (default: the time `build_at` is given)
+    #[must_use]
     pub fn generated_at(mut self, value: DateTime<Utc>) -> Self {
         self.generated_at = Some(value);
         self
     }
 
-    /// Set the generation_time_ms field (optional)
+    /// Set the `generation_time_ms` field (optional)
+    #[must_use]
     pub fn generation_time_ms(mut self, value: i32) -> Self {
         self.generation_time_ms = Some(value);
         self
     }
 
-    /// Set the source_version field (default: `1`)
+    /// Set the `source_version` field (default: `1`)
+    #[must_use]
     pub fn source_version(mut self, value: i32) -> Self {
         self.source_version = Some(value);
         self
     }
 
-    /// Set the cdn_url field (optional)
+    /// Set the `cdn_url` field (optional)
+    #[must_use]
     pub fn cdn_url(mut self, value: String) -> Self {
         self.cdn_url = Some(value);
         self
     }
 
-    /// Set the cache_expires_at field (optional)
+    /// Set the `cache_expires_at` field (optional)
+    #[must_use]
     pub fn cache_expires_at(mut self, value: DateTime<Utc>) -> Self {
         self.cache_expires_at = Some(value);
         self
     }
 
-    /// Set the is_stale field (default: `false`)
+    /// Set the `is_stale` field (default: `false`)
+    #[must_use]
     pub fn is_stale(mut self, value: bool) -> Self {
         self.is_stale = Some(value);
         self
     }
 
-    /// Build the Thumbnail entity
+    /// Build the `Thumbnail` entity
     ///
-    /// Returns Err if any required field without a default is missing.
-    pub fn build(self) -> Result<Thumbnail, String> {
-        let file_id = self.file_id.ok_or_else(|| "file_id is required".to_string())?;
+    /// `now` fills the time defaults no setter gave.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
+    pub fn build_at(self, now: DateTime<Utc>) -> Result<Thumbnail, String> {
+        let file_id = self
+            .file_id
+            .ok_or_else(|| "file_id is required".to_string())?;
         let size = self.size.ok_or_else(|| "size is required".to_string())?;
         let width = self.width.ok_or_else(|| "width is required".to_string())?;
-        let height = self.height.ok_or_else(|| "height is required".to_string())?;
-        let storage_key = self.storage_key.ok_or_else(|| "storage_key is required".to_string())?;
-        let size_bytes = self.size_bytes.ok_or_else(|| "size_bytes is required".to_string())?;
+        let height = self
+            .height
+            .ok_or_else(|| "height is required".to_string())?;
+        let storage_key = self
+            .storage_key
+            .ok_or_else(|| "storage_key is required".to_string())?;
+        let size_bytes = self
+            .size_bytes
+            .ok_or_else(|| "size_bytes is required".to_string())?;
 
         Ok(Thumbnail {
             id: Uuid::new_v4(),
@@ -446,7 +554,7 @@ impl ThumbnailBuilder {
             format: self.format.unwrap_or("webp".to_string()),
             quality: self.quality.unwrap_or(80),
             size_bytes,
-            generated_at: self.generated_at.unwrap_or(Utc::now()),
+            generated_at: self.generated_at.unwrap_or(now),
             generation_time_ms: self.generation_time_ms,
             source_version: self.source_version.unwrap_or(1),
             cdn_url: self.cdn_url,

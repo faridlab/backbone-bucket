@@ -802,9 +802,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-auth"
-version = "3.19.0"
+version = "3.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b20d21893e16eaf665cf877f91a9c609ae6652416c92a42ee3839522d25dbe8f"
+checksum = "3e0ee3897f95d1e1e6ff54452ae51b241ffec17e499cd925bc2ad485b29b488f"
 dependencies = [
  "anyhow",
  "argon2",
@@ -827,7 +827,7 @@ dependencies = [
 
 [[package]]
 name = "backbone-bucket"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -886,9 +886,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-core"
-version = "3.19.0"
+version = "3.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96f6cf7c1b9aff662d40ec6fdc2a826c061d0c625c5cef4e166dbb2d4539b633"
+checksum = "2671f134d14bad31904052e14f83fb46fc886dddde475f6096d86518c0fd9b6d"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -920,9 +920,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-messaging"
-version = "3.19.0"
+version = "3.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "033e8c6f6ba7ca8ce22c978098ab5b7669de2ca0bada2bcbc0c065305bd867e7"
+checksum = "d6f9059cb2f9d746db8617e77468bea5221135ffec435059da7286a749bba0e0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -936,9 +936,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-orm"
-version = "3.19.0"
+version = "3.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68a762b0180a19c992107f7f75146a9d5a7ddc292c3b24f75250841e4386db8d"
+checksum = "668a35f9b5678ba876ddb7e80c196f1aed799a9f9be86afd46b2e0fe067ee832"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -956,9 +956,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-outbox"
-version = "3.19.0"
+version = "3.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f3b9fb495b6d1f5e1c6e64ed0c1519fffa907b562137a9dba619a75f4bee454"
+checksum = "8dd14843eef6a30631eaa1c66f0df8656c5148a90f3b1d68395919ec902750f0"
 dependencies = [
  "backbone-orm",
  "chrono",

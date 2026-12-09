@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "version_type", rename_all = "snake_case")]
 pub enum VersionType {
+    #[default]
     Upload,
     Replace,
     Edit,
@@ -38,13 +37,7 @@ impl FromStr for VersionType {
             "edit" => Ok(Self::Edit),
             "restore" => Ok(Self::Restore),
             "auto_save" => Ok(Self::AutoSave),
-            _ => Err(format!("Unknown VersionType variant: {}", s)),
+            _ => Err(format!("Unknown VersionType variant: {s}")),
         }
-    }
-}
-
-impl Default for VersionType {
-    fn default() -> Self {
-        Self::Upload
     }
 }

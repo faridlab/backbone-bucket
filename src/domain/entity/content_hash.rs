@@ -1,10 +1,9 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::StorageBackend;
 use super::AuditMetadata;
+use super::StorageBackend;
 
 use super::*;
 
@@ -27,23 +26,35 @@ pub enum DedupError {
 }
 
 impl From<String> for DedupError {
-    fn from(msg: String) -> Self { Self::Message(msg) }
+    fn from(msg: String) -> Self {
+        Self::Message(msg)
+    }
 }
 
 impl From<&str> for DedupError {
-    fn from(msg: &str) -> Self { Self::Message(msg.to_string()) }
+    fn from(msg: &str) -> Self {
+        Self::Message(msg.to_string())
+    }
 }
 
-
-/// Strongly-typed ID for ContentHash
+/// Strongly-typed ID for `ContentHash`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ContentHashId(pub Uuid);
 
 impl ContentHashId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ContentHashId {
@@ -60,23 +71,31 @@ impl std::str::FromStr for ContentHashId {
 }
 
 impl From<Uuid> for ContentHashId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ContentHashId> for Uuid {
-    fn from(id: ContentHashId) -> Self { id.0 }
+    fn from(id: ContentHashId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ContentHashId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ContentHashId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContentHash {
     pub id: Uuid,
     pub hash: String,
@@ -88,18 +107,27 @@ pub struct ContentHash {
     pub last_referenced_at: DateTime<Utc>,
     pub fingerprint: Option<String>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl ContentHash {
-    /// Create a builder for ContentHash
+    /// Create a builder for `ContentHash`
+    #[must_use]
     pub fn builder() -> ContentHashBuilder {
         <ContentHashBuilder as Default>::default()
     }
 
-    /// Create a new ContentHash with required fields
-    pub fn new(hash: String, size_bytes: i64, storage_key: String, storage_backend: StorageBackend, reference_count: i32, first_uploaded_at: DateTime<Utc>, last_referenced_at: DateTime<Utc>) -> Self {
+    /// Create a new `ContentHash` with required fields
+    #[must_use]
+    pub fn new(
+        hash: String,
+        size_bytes: i64,
+        storage_key: String,
+        storage_backend: StorageBackend,
+        reference_count: i32,
+        first_uploaded_at: DateTime<Utc>,
+        last_referenced_at: DateTime<Utc>,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             hash,
@@ -115,61 +143,71 @@ impl ContentHash {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ContentHashId {
         ContentHashId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the fingerprint field (chainable)
+    /// Set the `fingerprint` field (chainable)
+    #[must_use]
     pub fn with_fingerprint(mut self, value: String) -> Self {
         self.fingerprint = Some(value);
         self
@@ -184,34 +222,49 @@ impl ContentHash {
         for (key, value) in fields {
             match key.as_str() {
                 "hash" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.hash = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.hash = v;
+                    }
                 }
                 "size_bytes" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.size_bytes = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.size_bytes = v;
+                    }
                 }
                 "storage_key" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.storage_key = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.storage_key = v;
+                    }
                 }
                 "storage_backend" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.storage_backend = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.storage_backend = v;
+                    }
                 }
                 "reference_count" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.reference_count = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.reference_count = v;
+                    }
                 }
                 "first_uploaded_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.first_uploaded_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.first_uploaded_at = v;
+                    }
                 }
                 "last_referenced_at" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.last_referenced_at = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.last_referenced_at = v;
+                    }
                 }
                 "fingerprint" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.fingerprint = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.fingerprint = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for ContentHash {
@@ -231,8 +284,8 @@ impl backbone_core::PersistentEntity for ContentHash {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -269,10 +322,10 @@ impl backbone_orm::EntityRepoMeta for ContentHash {
     }
 }
 
-/// Builder for ContentHash entity
+/// Builder for the `ContentHash` entity
 ///
-/// Provides a fluent API for constructing ContentHash instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `ContentHash` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ContentHashBuilder {
     hash: Option<String>,
@@ -286,61 +339,77 @@ pub struct ContentHashBuilder {
 }
 
 impl ContentHashBuilder {
-    /// Set the hash field (required)
+    /// Set the `hash` field (required)
+    #[must_use]
     pub fn hash(mut self, value: String) -> Self {
         self.hash = Some(value);
         self
     }
 
-    /// Set the size_bytes field (required)
+    /// Set the `size_bytes` field (required)
+    #[must_use]
     pub fn size_bytes(mut self, value: i64) -> Self {
         self.size_bytes = Some(value);
         self
     }
 
-    /// Set the storage_key field (required)
+    /// Set the `storage_key` field (required)
+    #[must_use]
     pub fn storage_key(mut self, value: String) -> Self {
         self.storage_key = Some(value);
         self
     }
 
-    /// Set the storage_backend field (default: `StorageBackend::default()`)
+    /// Set the `storage_backend` field (default: `StorageBackend::default()`)
+    #[must_use]
     pub fn storage_backend(mut self, value: StorageBackend) -> Self {
         self.storage_backend = Some(value);
         self
     }
 
-    /// Set the reference_count field (default: `1`)
+    /// Set the `reference_count` field (default: `1`)
+    #[must_use]
     pub fn reference_count(mut self, value: i32) -> Self {
         self.reference_count = Some(value);
         self
     }
 
-    /// Set the first_uploaded_at field (default: `Utc::now()`)
+    /// Set the `first_uploaded_at` field (default: the time `build_at` is given)
+    #[must_use]
     pub fn first_uploaded_at(mut self, value: DateTime<Utc>) -> Self {
         self.first_uploaded_at = Some(value);
         self
     }
 
-    /// Set the last_referenced_at field (default: `Utc::now()`)
+    /// Set the `last_referenced_at` field (default: the time `build_at` is given)
+    #[must_use]
     pub fn last_referenced_at(mut self, value: DateTime<Utc>) -> Self {
         self.last_referenced_at = Some(value);
         self
     }
 
-    /// Set the fingerprint field (optional)
+    /// Set the `fingerprint` field (optional)
+    #[must_use]
     pub fn fingerprint(mut self, value: String) -> Self {
         self.fingerprint = Some(value);
         self
     }
 
-    /// Build the ContentHash entity
+    /// Build the `ContentHash` entity
     ///
-    /// Returns Err if any required field without a default is missing.
-    pub fn build(self) -> Result<ContentHash, String> {
+    /// `now` fills the time defaults no setter gave.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
+    pub fn build_at(self, now: DateTime<Utc>) -> Result<ContentHash, String> {
         let hash = self.hash.ok_or_else(|| "hash is required".to_string())?;
-        let size_bytes = self.size_bytes.ok_or_else(|| "size_bytes is required".to_string())?;
-        let storage_key = self.storage_key.ok_or_else(|| "storage_key is required".to_string())?;
+        let size_bytes = self
+            .size_bytes
+            .ok_or_else(|| "size_bytes is required".to_string())?;
+        let storage_key = self
+            .storage_key
+            .ok_or_else(|| "storage_key is required".to_string())?;
 
         Ok(ContentHash {
             id: Uuid::new_v4(),
@@ -349,8 +418,8 @@ impl ContentHashBuilder {
             storage_key,
             storage_backend: self.storage_backend.unwrap_or_default(),
             reference_count: self.reference_count.unwrap_or(1),
-            first_uploaded_at: self.first_uploaded_at.unwrap_or(Utc::now()),
-            last_referenced_at: self.last_referenced_at.unwrap_or(Utc::now()),
+            first_uploaded_at: self.first_uploaded_at.unwrap_or(now),
+            last_referenced_at: self.last_referenced_at.unwrap_or(now),
             fingerprint: self.fingerprint,
             metadata: AuditMetadata::default(),
         })
@@ -360,4 +429,3 @@ impl ContentHashBuilder {
 // This file's extension (hand-written; ADR-0031).
 #[path = "content_hash.ext.rs"]
 mod content_hash_ext;
-pub use content_hash_ext::*;

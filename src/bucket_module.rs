@@ -8,7 +8,6 @@
 //! The generated routes() in lib.rs is always regenerated with all 13 entities.
 //! The app MUST call http_routes() instead.
 
-use std::sync::Arc;
 use axum::{response::IntoResponse, Router};
 
 use crate::auth::{ArcAuthzPolicy, AuthExtractor, HasOwnerId};

@@ -5,6 +5,23 @@ All notable changes to `backbone-bucket` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-10
+
+### Changed
+
+- **Breaking:** the generated code is regenerated with metaphor-schema 0.45.1. An entity's `new`
+  takes the current time (`now`) instead of reading the clock, builders build with `build_at(now)`,
+  and the database row mapping of each entity moved out of `domain` into
+  `infrastructure/persistence/entity_io`.
+- Generated handlers answer 503 when the database is unavailable instead of 500, and a generic write
+  refuses a row it cannot serialise with `row_unreadable`.
+- Requires backbone-core, backbone-orm and backbone-outbox 3.21.0.
+
+### Removed
+
+- `domain` no longer re-exports `domain::services`, which declares nothing now. Imports that nothing
+  used are removed.
+
 ## [0.15.0] - 2026-12-09
 
 ### Changed

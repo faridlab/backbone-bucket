@@ -7,24 +7,35 @@
 //! and its lifecycle hooks have run, the `after_*` triggers in file order and then the declared events,
 //! all before the commit. A failure of any of them rolls the write back, so a committed write always has
 //! its events and the effects of its triggers. Delivery to subscribers is the outbox relay's, at least once.
-#[allow(unused_imports)]
-use backbone_core::write_hooks::{payload_from_row, Change, DeclaredEvent, NotificationRequested, WriteCtx, WriteHooks};
-#[allow(unused_imports)]
+#[allow(
+    unused_imports,
+    reason = "a hook uses only the items its triggers and events need"
+)]
+use backbone_core::write_hooks::{
+    payload_from_row, Change, DeclaredEvent, NotificationRequested, WriteCtx, WriteHooks,
+};
+#[allow(unused_imports, reason = "only some hooks name these items")]
 use backbone_core::{PersistentEntity, ServiceError, ServiceResult};
 
-use crate::domain::entity::FileComment;
-#[allow(unused_imports)]
-use crate::domain::event::declared;
 use crate::application::triggers::FileCommentTriggers;
+use crate::domain::entity::FileComment;
+#[allow(
+    unused_imports,
+    reason = "only a model that declares events names this module"
+)]
+use crate::domain::event::declared;
 
 /// What a condition that reads the writer or the time of the write evaluates against.
-#[allow(dead_code)]
+#[allow(
+    dead_code,
+    reason = "a condition reads only the fields of the context it names"
+)]
 struct EvalCtx {
     actor: Option<String>,
     at: chrono::DateTime<chrono::Utc>,
 }
 
-/// Runs the triggers of FileComment and stages its declared events. `triggers` is the hand-written half (`FileCommentTriggersImpl`).
+/// Runs the triggers of `FileComment` and stages its declared events. `triggers` is the hand-written half (`FileCommentTriggersImpl`).
 pub struct FileCommentWriteHooks {
     triggers: std::sync::Arc<dyn FileCommentTriggers>,
 }
@@ -42,20 +53,32 @@ impl WriteHooks<FileComment> for FileCommentWriteHooks {
         Some("bucket")
     }
 
-    #[allow(unused_variables, unused_assignments)]
+    #[allow(
+        unused_variables,
+        unused_assignments,
+        reason = "a hook binds the write and the change even when no trigger reads them"
+    )]
     async fn after(&self, write: &WriteCtx, change: &Change<'_, FileComment>) -> ServiceResult<()> {
         use backbone_core::row_rule as r;
         let subject = change.subject();
-        let row = serde_json::to_value(subject)
-            .map_err(|e| ServiceError::Internal(format!("a row could not be read for its events: {e}")))?;
+        let row = serde_json::to_value(subject).map_err(|e| {
+            ServiceError::Internal(format!("a row could not be read for its events: {e}"))
+        })?;
         let row = &row;
-        let old = change.before().and_then(|b| serde_json::to_value(b).ok());
+        let old = change
+            .before()
+            .map(serde_json::to_value)
+            .transpose()
+            .map_err(|e| {
+                ServiceError::Internal(format!("a row could not be read for its events: {e}"))
+            })?;
         let old_row = old.as_ref().unwrap_or(&serde_json::Value::Null);
-        let ctx = EvalCtx { actor: write.actor.clone(), at: chrono::Utc::now() };
+        let ctx = EvalCtx {
+            actor: write.actor.clone(),
+            at: chrono::Utc::now(),
+        };
         let aggregate_id = subject.entity_id();
         let company = write.company_of(row);
-        let _ = (&aggregate_id, company);
-        let _ = &ctx;
 
         backbone_core::write_hooks::in_trigger(async {
             // `after_create`: after_create (file_comment.hook.yaml:210)

@@ -1,15 +1,14 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "share_permission", rename_all = "snake_case")]
 pub enum SharePermission {
     Private,
+    #[default]
     View,
     Edit,
     Full,
@@ -35,13 +34,7 @@ impl FromStr for SharePermission {
             "view" => Ok(Self::View),
             "edit" => Ok(Self::Edit),
             "full" => Ok(Self::Full),
-            _ => Err(format!("Unknown SharePermission variant: {}", s)),
+            _ => Err(format!("Unknown SharePermission variant: {s}")),
         }
-    }
-}
-
-impl Default for SharePermission {
-    fn default() -> Self {
-        Self::View
     }
 }

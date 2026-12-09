@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "file_version_status", rename_all = "snake_case")]
 pub enum FileVersionStatus {
+    #[default]
     Active,
     Deleted,
 }
@@ -29,13 +28,7 @@ impl FromStr for FileVersionStatus {
         match s.to_lowercase().as_str() {
             "active" => Ok(Self::Active),
             "deleted" => Ok(Self::Deleted),
-            _ => Err(format!("Unknown FileVersionStatus variant: {}", s)),
+            _ => Err(format!("Unknown FileVersionStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for FileVersionStatus {
-    fn default() -> Self {
-        Self::Active
     }
 }

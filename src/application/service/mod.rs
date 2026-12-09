@@ -21,33 +21,32 @@ pub mod thumbnail_service;
 pub mod upload_session_service;
 pub mod user_quota_service;
 
-
-pub use access_log_service::AccessLogService;
-pub use bucket_service::BucketService;
-pub use content_hash_service::ContentHashService;
-pub use conversion_job_service::ConversionJobService;
-pub use file_comment_service::FileCommentService;
-pub use file_lock_service::FileLockService;
-pub use file_share_service::FileShareService;
-pub use file_version_service::FileVersionService;
-pub use processing_job_service::ProcessingJobService;
-pub use stored_file_service::StoredFileService;
-pub use thumbnail_service::ThumbnailService;
-pub use upload_session_service::UploadSessionService;
-pub use user_quota_service::UserQuotaService;
 pub use access_log_service::AccessLogRowRules;
+pub use access_log_service::AccessLogService;
 pub use bucket_service::BucketRowRules;
+pub use bucket_service::BucketService;
 pub use content_hash_service::ContentHashRowRules;
+pub use content_hash_service::ContentHashService;
 pub use conversion_job_service::ConversionJobRowRules;
+pub use conversion_job_service::ConversionJobService;
 pub use file_comment_service::FileCommentRowRules;
+pub use file_comment_service::FileCommentService;
 pub use file_lock_service::FileLockRowRules;
+pub use file_lock_service::FileLockService;
 pub use file_share_service::FileShareRowRules;
+pub use file_share_service::FileShareService;
 pub use file_version_service::FileVersionRowRules;
+pub use file_version_service::FileVersionService;
 pub use processing_job_service::ProcessingJobRowRules;
+pub use processing_job_service::ProcessingJobService;
 pub use stored_file_service::StoredFileRowRules;
+pub use stored_file_service::StoredFileService;
 pub use thumbnail_service::ThumbnailRowRules;
+pub use thumbnail_service::ThumbnailService;
 pub use upload_session_service::UploadSessionRowRules;
+pub use upload_session_service::UploadSessionService;
 pub use user_quota_service::UserQuotaRowRules;
+pub use user_quota_service::UserQuotaService;
 pub mod bucket_write_hooks;
 pub use bucket_write_hooks::BucketWriteHooks;
 pub mod conversion_job_write_hooks;
@@ -69,6 +68,7 @@ pub use user_quota_write_hooks::UserQuotaWriteHooks;
 
 /// A `AccessLogService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_access_log_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::AccessLogRepository>,
 ) -> AccessLogService {
@@ -77,78 +77,118 @@ pub fn build_access_log_service(
 
 /// A `BucketService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_bucket_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::BucketRepository>,
 ) -> BucketService {
-    BucketService::with_repository(repository).with_guard(std::sync::Arc::new(BucketRowRules)).with_write_hooks(std::sync::Arc::new(BucketWriteHooks::new(std::sync::Arc::new(crate::application::triggers::BucketTriggersImpl::default()))))
+    BucketService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(BucketRowRules))
+        .with_write_hooks(std::sync::Arc::new(BucketWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::BucketTriggersImpl::default()),
+        )))
 }
 
 /// A `ContentHashService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_content_hash_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ContentHashRepository>,
 ) -> ContentHashService {
-    ContentHashService::with_repository(repository).with_guard(std::sync::Arc::new(ContentHashRowRules))
+    ContentHashService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ContentHashRowRules))
 }
 
 /// A `ConversionJobService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_conversion_job_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ConversionJobRepository>,
 ) -> ConversionJobService {
-    ConversionJobService::with_repository(repository).with_guard(std::sync::Arc::new(ConversionJobRowRules)).with_write_hooks(std::sync::Arc::new(ConversionJobWriteHooks::new(std::sync::Arc::new(crate::application::triggers::ConversionJobTriggersImpl::default()))))
+    ConversionJobService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ConversionJobRowRules))
+        .with_write_hooks(std::sync::Arc::new(ConversionJobWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::ConversionJobTriggersImpl::default()),
+        )))
 }
 
 /// A `FileCommentService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_file_comment_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::FileCommentRepository>,
 ) -> FileCommentService {
-    FileCommentService::with_repository(repository).with_guard(std::sync::Arc::new(FileCommentRowRules)).with_write_hooks(std::sync::Arc::new(FileCommentWriteHooks::new(std::sync::Arc::new(crate::application::triggers::FileCommentTriggersImpl::default()))))
+    FileCommentService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(FileCommentRowRules))
+        .with_write_hooks(std::sync::Arc::new(FileCommentWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::FileCommentTriggersImpl::default()),
+        )))
 }
 
 /// A `FileLockService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_file_lock_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::FileLockRepository>,
 ) -> FileLockService {
-    FileLockService::with_repository(repository).with_guard(std::sync::Arc::new(FileLockRowRules)).with_write_hooks(std::sync::Arc::new(FileLockWriteHooks::new(std::sync::Arc::new(crate::application::triggers::FileLockTriggersImpl::default()))))
+    FileLockService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(FileLockRowRules))
+        .with_write_hooks(std::sync::Arc::new(FileLockWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::FileLockTriggersImpl::default()),
+        )))
 }
 
 /// A `FileShareService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_file_share_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::FileShareRepository>,
 ) -> FileShareService {
-    FileShareService::with_repository(repository).with_guard(std::sync::Arc::new(FileShareRowRules)).with_write_hooks(std::sync::Arc::new(FileShareWriteHooks::new(std::sync::Arc::new(crate::application::triggers::FileShareTriggersImpl::default()))))
+    FileShareService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(FileShareRowRules))
+        .with_write_hooks(std::sync::Arc::new(FileShareWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::FileShareTriggersImpl::default()),
+        )))
 }
 
 /// A `FileVersionService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_file_version_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::FileVersionRepository>,
 ) -> FileVersionService {
-    FileVersionService::with_repository(repository).with_guard(std::sync::Arc::new(FileVersionRowRules))
+    FileVersionService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(FileVersionRowRules))
 }
 
 /// A `ProcessingJobService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_processing_job_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ProcessingJobRepository>,
 ) -> ProcessingJobService {
-    ProcessingJobService::with_repository(repository).with_guard(std::sync::Arc::new(ProcessingJobRowRules)).with_write_hooks(std::sync::Arc::new(ProcessingJobWriteHooks::new(std::sync::Arc::new(crate::application::triggers::ProcessingJobTriggersImpl::default()))))
+    ProcessingJobService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ProcessingJobRowRules))
+        .with_write_hooks(std::sync::Arc::new(ProcessingJobWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::ProcessingJobTriggersImpl::default()),
+        )))
 }
 
 /// A `StoredFileService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_stored_file_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::StoredFileRepository>,
 ) -> StoredFileService {
-    StoredFileService::with_repository(repository).with_guard(std::sync::Arc::new(StoredFileRowRules)).with_write_hooks(std::sync::Arc::new(StoredFileWriteHooks::new(std::sync::Arc::new(crate::application::triggers::StoredFileTriggersImpl::default()))))
+    StoredFileService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(StoredFileRowRules))
+        .with_write_hooks(std::sync::Arc::new(StoredFileWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::StoredFileTriggersImpl::default()),
+        )))
 }
 
 /// A `ThumbnailService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_thumbnail_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ThumbnailRepository>,
 ) -> ThumbnailService {
@@ -157,18 +197,28 @@ pub fn build_thumbnail_service(
 
 /// A `UploadSessionService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_upload_session_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::UploadSessionRepository>,
 ) -> UploadSessionService {
-    UploadSessionService::with_repository(repository).with_guard(std::sync::Arc::new(UploadSessionRowRules)).with_write_hooks(std::sync::Arc::new(UploadSessionWriteHooks::new(std::sync::Arc::new(crate::application::triggers::UploadSessionTriggersImpl::default()))))
+    UploadSessionService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(UploadSessionRowRules))
+        .with_write_hooks(std::sync::Arc::new(UploadSessionWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::UploadSessionTriggersImpl::default()),
+        )))
 }
 
 /// A `UserQuotaService` over `repository` with its write guard and write hooks attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_user_quota_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::UserQuotaRepository>,
 ) -> UserQuotaService {
-    UserQuotaService::with_repository(repository).with_guard(std::sync::Arc::new(UserQuotaRowRules)).with_write_hooks(std::sync::Arc::new(UserQuotaWriteHooks::new(std::sync::Arc::new(crate::application::triggers::UserQuotaTriggersImpl::default()))))
+    UserQuotaService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(UserQuotaRowRules))
+        .with_write_hooks(std::sync::Arc::new(UserQuotaWriteHooks::new(
+            std::sync::Arc::new(crate::application::triggers::UserQuotaTriggersImpl::default()),
+        )))
 }
 
 // This directory's extension (hand-written; ADR-0031).

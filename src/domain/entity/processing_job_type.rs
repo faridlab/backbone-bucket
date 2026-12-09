@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "processing_job_type", rename_all = "snake_case")]
 pub enum ProcessingJobType {
+    #[default]
     ThumbnailGeneration,
     VideoThumbnail,
     DocumentPreview,
@@ -41,13 +40,7 @@ impl FromStr for ProcessingJobType {
             "compression" => Ok(Self::Compression),
             "virus_scan" => Ok(Self::VirusScan),
             "deduplication_check" => Ok(Self::DeduplicationCheck),
-            _ => Err(format!("Unknown ProcessingJobType variant: {}", s)),
+            _ => Err(format!("Unknown ProcessingJobType variant: {s}")),
         }
-    }
-}
-
-impl Default for ProcessingJobType {
-    fn default() -> Self {
-        Self::ThumbnailGeneration
     }
 }

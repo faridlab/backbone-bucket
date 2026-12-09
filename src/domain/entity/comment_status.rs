@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "comment_status", rename_all = "snake_case")]
 pub enum CommentStatus {
+    #[default]
     Active,
     Resolved,
     Deleted,
@@ -35,13 +34,7 @@ impl FromStr for CommentStatus {
             "resolved" => Ok(Self::Resolved),
             "deleted" => Ok(Self::Deleted),
             "archived" => Ok(Self::Archived),
-            _ => Err(format!("Unknown CommentStatus variant: {}", s)),
+            _ => Err(format!("Unknown CommentStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for CommentStatus {
-    fn default() -> Self {
-        Self::Active
     }
 }
