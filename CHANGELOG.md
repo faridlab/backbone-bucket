@@ -5,6 +5,24 @@ All notable changes to `backbone-bucket` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-09
+
+### Changed
+
+- HMAC signing returns a typed error instead of panicking. An upload form field that fails to read,
+  including one drained while skipping an unused multipart field, now fails the upload. A failed
+  `mark_failed`, a second runtime binding and a public URL that cannot be formed are logged instead of
+  discarded.
+- The crate forbids unsafe code.
+
+### Removed
+
+- **Breaking:** files left by the retired backbone-schema generator: the CQRS command and query
+  files, projections, event subscriptions, the CLI, the integration stub and the per-entity HTTP auth
+  and permission helpers. Some of these were compiled and public, so a caller that named one of those
+  paths must move to the re-exported permission types and the bearer-token and `AuthContext` helpers
+  the crate keeps.
+
 ## [0.14.0] - 2026-10-22
 
 ### Changed
